@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ p.name }}</h1><p class="muted">{{ p.description }}</p>
+<p>Members: {% for m in p.members.all %}<span class="tag">{{ m.username }}</span> {% endfor %}</p>
+<div class="cols">
+<div class="card"><h3>Add a task</h3><form method="post">{% csrf_token %}<input type="hidden" name="action" value="add_task">
+<input name="title" placeholder="Task title" required><textarea name="description" rows="2" placeholder="Details (optional)"></textarea>
+<select name="assignee"><option value="">Unassigned</option>{% for m in p.members.all %}<option value="{{ m.pk }}">{{ m.username }}</option>{% endfor %}</select>
+<button class="btn">Add task</button></form></div>
+<div class="card"><h3>Add a member</h3><form method="post">{% csrf_token %}<input type="hidden" name="action" value="add_member">
+<input name="username" placeholder="Their username" required><button class="btn">Add member</button></form>
+<p class="muted">They must register first.</p></div></div>
+<h2>Board</h2><div class="cols">
+{% for code, label, tasks in columns %}<div class="col"><h3>{{ label }} ({{ tasks|length }})</h3>
+{% for t in tasks %}<div class="card"><a href="{% url 'task' t.pk %}"><b>{{ t.title }}</b></a><br>
+<span class="muted">{% if t.assignee %}👤 {{ t.assignee.username }}{% else %}Unassigned{% endif %} · 💬 {{ t.comments.count }}</span>
+<form method="post" action="{% url 'move' t.pk %}" class="row">{% csrf_token %}
+{% if code != 'todo' %}<button class="btn sm grey" name="status" value="todo">To Do</button>{% endif %}
+{% if code != 'doing' %}<button class="btn sm" name="status" value="doing">In Progress</button>{% endif %}
+{% if code != 'done' %}<button class="btn sm grey" name="status" value="done">Done</button>{% endif %}</form></div>
+{% empty %}<p class="muted">No tasks</p>{% endfor %}</div>{% endfor %}</div>
+<p><a href="{% url 'home' %}">← All projects</a></p>{% endblock %}

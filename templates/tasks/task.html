@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<div class="card"><h1>{{ t.title }}</h1><p>{{ t.description|default:"No details." }}</p>
+<p><span class="tag">{{ t.get_status_display }}</span> <span class="muted">Project: <a href="{% url 'project' t.project.pk %}">{{ t.project.name }}</a></span></p>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="assign"><label>Assigned to</label>
+<select name="assignee"><option value="">Unassigned</option>{% for m in members %}<option value="{{ m.pk }}" {% if m == t.assignee %}selected{% endif %}>{{ m.username }}</option>{% endfor %}</select>
+<button class="btn">Update assignee</button></form></div>
+<h3>Comments</h3>
+{% for c in t.comments.all %}<div class="card"><b>{{ c.user.username }}</b> <span class="muted">{{ c.created|date:"d M, H:i" }}</span><p>{{ c.text }}</p></div>
+{% empty %}<p class="muted">No comments yet.</p>{% endfor %}
+<div class="card"><form method="post">{% csrf_token %}<input type="hidden" name="action" value="comment">
+<input name="text" maxlength="300" placeholder="Write a comment..." required><button class="btn">Comment</button></form></div>
+<p><a href="{% url 'project' t.project.pk %}">← Back to board</a></p>{% endblock %}
